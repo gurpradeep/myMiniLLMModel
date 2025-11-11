@@ -6,23 +6,21 @@ from transformers import (
 )
 from itertools import chain
 
-# ---- 1. Load small dataset ----
 ds = load_dataset("wikitext", "wikitext-2-raw-v1")
 print(ds)
 
-# ---- 2. Use a small tokenizer (GPT2) ----
 tokenizer = AutoTokenizer.from_pretrained("gpt2")
 tokenizer.pad_token = tokenizer.eos_token  # GPT2 has no pad token
 
 block_size = 64  # shorter for 2 GB GPU
 
-# ---- 3. Tokenize dataset ----
+# ---- Tokenize dataset ----
 def tokenize_function(examples):
     return tokenizer(examples["text"])
 
 tokenized = ds.map(tokenize_function, batched=True, remove_columns=["text"])
 
-# ---- 4. Group into contiguous blocks ----
+# ---- Flatten  contiguous blocks ----
 def group_texts(examples):
     concat = list(chain.from_iterable(examples["input_ids"]))
     total_len = (len(concat) // block_size) * block_size
@@ -33,7 +31,7 @@ def group_texts(examples):
 lm_ds = tokenized.map(group_texts, batched=True)
 print(lm_ds)
 
-# ---- 5. Build a tiny GPT config ----
+# ----  tiny GPT config ----
 cfg = AutoConfig.from_pretrained(
     "gpt2",
     n_layer=4, n_head=4, n_embd=256,
@@ -43,7 +41,7 @@ cfg = AutoConfig.from_pretrained(
 )
 model = AutoModelForCausalLM.from_config(cfg)
 
-# ---- 6. Prepare Trainer ----
+# ---- Prepare Trainer ----
 args = TrainingArguments(
     output_dir="tiny_gpt",
     per_device_train_batch_size=1,
@@ -67,7 +65,7 @@ trainer = Trainer(
     data_collator=collator,
 )
 
-# ---- 7. Train ----
+# ---- Train ----
 trainer.train()
 model.save_pretrained("tiny_gpt")
 tokenizer.save_pretrained("tiny_gpt")
