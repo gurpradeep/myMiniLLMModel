@@ -1,0 +1,27 @@
+# python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+env/
+
+# data / cache
+cache/
+datasets/
+*.jsonl
+
+# model outputs
+pretrained_tiny_gpt/
+lora_sft/
+ppo_rlhf_tiny/
+wandb/
+*.pt
+*.bin
+*.ckpt
+
+# notebooks
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
